@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title>VNSK • Modern Shop</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f6f2f3;
+            --bg-card: #ffffff;
+            --text-primary: #14090d;
+            --text-secondary: #8c8286;
+            --text-muted: #b8b0b3;
+            --accent: #6f1d34;
+            --accent-light: #8a2a44;
+            --accent-dark: #4a1122;
+            --accent-soft: rgba(111, 29, 52, 0.08);
+            --success: #2f6b52;
+            --success-light: #3d8567;
+            --danger: #a8382f;
+            --border: #ece7e8;
+            --border-light: #f2eeef;
+            --shadow: 0 20px 50px rgba(20, 9, 13, 0.10);
+            --shadow-card: 0 4px 16px rgba(20, 9, 13, 0.05);
+            --shadow-accent: 0 8px 22px rgba(111, 29, 52, 0.16);
+            --radius-full: 999px;
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --transition: all 0.35s var(--ease);
+            --transition-slow: all 0.6s var(--ease);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { background: var(--bg-primary); color: var(--text-primary); font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; line-height: 1.5; overflow-x: hidden; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; padding-bottom: 40px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .hero { position: relative; padding: 32px 0 26px; text-align: center; overflow: hidden; animation: fadeUp 0.8s var(--ease) both; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .logo-mark { height: 34px; width: auto; flex-shrink: 0; display: block; object-fit: contain; }
+        .logo { font-family: 'Source Sans 3', sans-serif; font-size: 30px; font-weight: 400; letter-spacing: -0.3px; color: var(--text-primary); position: relative; display: inline-block; text-transform: lowercase; }
+        .tagline { display: none; }
+        .compact-balance-section { background: none; border-radius: 0; padding: 0; margin-bottom: 16px; border: none; box-shadow: none; transition: var(--transition); animation: fadeUp 0.8s var(--ease) 0.05s both; }
+        .compact-balance-section:hover { border-color: transparent; }
+        .balance-header { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+        .balance-title { font-size: 44px; font-weight: 800; color: #000000; display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: -0.6px; }
+        .balance-actions { display: flex; flex-direction: column; gap: 4px; width: 100%; align-items: flex-start; }
+        .balance-btn { background: none; border: none; border-radius: 0; padding: 12px 0; font-size: 21px; font-weight: 400; color: var(--text-primary); cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 0; text-align: left; text-transform: none; letter-spacing: 0; width: 100%; }
+        .balance-btn:hover { background: none; color: var(--accent); border-color: transparent; padding-left: 4px; }
+        .balance-btn:active { transform: scale(0.99); }
+        .balance-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .balance-display { display: none; }
+        .balance-amount { font-family: 'Manrope', sans-serif; font-size: 44px; font-weight: 800; color: #000000; letter-spacing: -0.6px; transition: var(--transition); }
+        .balance-currency { font-size: 44px; color: #000000; font-weight: 800; margin-left: 4px; }
+        .win-code-card { background: none; border-radius: 0; margin-bottom: 48px; border: none; transition: var(--transition); animation: fadeUp 0.8s var(--ease) 0.1s both; overflow: visible; }
+        .win-code-toggle { width: 100%; background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: space-between; font-family: inherit; text-align: left; }
+        .win-code-title { font-size: 22px; font-weight: 600; letter-spacing: -0.2px; text-transform: none; color: var(--text-primary); }
+        .win-code-chevron { width: 11px; height: 11px; border-right: 2px solid var(--text-primary); border-bottom: 2px solid var(--text-primary); transform: rotate(45deg); transition: transform 0.35s var(--ease); flex-shrink: 0; }
+        .win-code-card.open .win-code-chevron { transform: rotate(-135deg); }
+        .win-code-body-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
+        .win-code-card.open .win-code-body-wrap { grid-template-rows: 1fr; }
+        .win-code-body-inner { overflow: hidden; }
+        .win-code-body { padding: 0; border-top: none; padding-top: 18px; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .win-code-input { width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; transition: var(--transition); }
+        .win-code-input:focus { outline: none; border-color: var(--accent); background: var(--bg-card); }
+        .win-code-input::placeholder { color: var(--text-muted); font-size: 14px; }
+        .btn-primary { padding: 15px 24px; background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: var(--radius-full); font-size: 16px; font-weight: 700; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 110px; min-height: 52px; letter-spacing: 0; text-transform: none; }
+        .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .win-code-hint { color: var(--text-secondary); font-size: 13px; line-height: 1.4; }
+        .section-title { font-family: 'Manrope', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--text-primary); letter-spacing: -0.3px; text-transform: none; }
+        .section-title::before { content: ''; width: 3px; height: 14px; background: var(--accent); display: inline-block; }
+        .wheel-section { margin-bottom: 48px; animation: fadeUp 0.8s var(--ease) 0.15s both; }
+        .wheel-container { background: var(--accent); border-radius: var(--radius-xl); padding: 22px; margin-bottom: 22px; border: none; box-shadow: var(--shadow-accent); position: relative; overflow: hidden; transition: var(--transition); }
+        .wheel-container::before { content: none; }
+        .wheel-title { font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #ffffff; margin-bottom: 16px; letter-spacing: -0.2px; }
+        .wheel-track-wrapper { width: 100%; overflow: hidden; position: relative; height: 180px; border-radius: var(--radius-lg); background: #ffffff; border: none; margin-bottom: 0; }
+        .spin-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .spin-stat-value { font-family: 'Manrope', sans-serif; font-size: 30px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.4px; line-height: 1.1; }
+        .spin-stat-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; margin-top: 4px; line-height: 1.3; }
+        .spin-btn { width: 100%; padding: 20px; margin-top: 0; font-size: 18px; gap: 8px; }
+        .wheel-track { display: flex; align-items: center; height: 100%; will-change: transform; padding: 0 10px; transition: none; }
+        .wheel-item { flex: 0 0 auto; margin: 0 10px; transition: var(--transition); position: relative; width: 140px; height: 140px; border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 4px 14px rgba(34,20,23,0.10); }
+        .wheel-item-image { width: 100%; height: 100%; background-size: cover; background-position: center; background-color: var(--bg-secondary); border: 1px solid var(--border); transition: var(--transition); position: relative; }
+        .wheel-item-image::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(45deg, transparent, rgba(255, 255,255, 0.08), transparent); opacity: 0; transition: var(--transition); }
+        .wheel-item:hover .wheel-item-image::after { opacity: 1; }
+        .wheel-item.active { transform: scale(1.08); z-index: 2; }
+        .wheel-item.active .wheel-item-image { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-accent); }
+        .wheel-center-line { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 3px; height: 72%; background: var(--text-primary); z-index: 10; border-radius: 2px; }
+        .wheel-center-line::before { content: none; }
+        .spin-info { display: none; }
+        .catalog-section { margin-top: 40px; animation: fadeUp 0.8s var(--ease) 0.2s both; }
+        .catalog-header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+        .search-container { position: relative; width: 100%; }
+        .search-input { width: 100%; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; transition: var(--transition); }
+        .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 14px; }
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
+        .product-card { background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); transition: transform 0.5s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease), opacity 0.6s var(--ease); position: relative; box-shadow: var(--shadow-card); height: 100%; display: flex; flex-direction: column; opacity: 0; transform: translateY(24px); }
+        .product-card.visible { opacity: 1; transform: translateY(0); }
+        .product-card:hover { transform: translateY(-3px); border-color: var(--text-muted); box-shadow: var(--shadow-card); }
+        .product-badge { position: absolute; top: 12px; left: 12px; padding: 4px 9px; background: var(--accent); color: white; font-size: 10.5px; font-weight: 600; border-radius: var(--radius-xs); z-index: 2; letter-spacing: 0.4px; text-transform: uppercase; }
+        .product-image-container { position: relative; height: 160px; overflow: hidden; background: var(--bg-tertiary); flex-shrink: 0; }
+        .product-image { width: 100%; height: 100%; object-fit: cover; transition: var(--transition-slow); }
+        .product-card:hover .product-image { transform: scale(1.08); }
+        .product-details { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+        .product-category { font-size: 10.5px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+        .product-name { font-family: 'Manrope', sans-serif; font-size: 14.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; text-transform: none; letter-spacing: 0; }
+        .product-description { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .product-sizes { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+        .size-tag { padding: 4px 8px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 11px; font-weight: 500; color: var(--text-secondary); transition: var(--transition); }
+        .size-tag.available { background: var(--accent-soft); border-color: var(--accent-light); color: var(--accent); }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+        .product-price { font-size: 18px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 2px; }
+        .product-price::after { content: '₽'; font-size: 14px; color: var(--text-secondary); }
+        .btn-order { padding: 10px 18px; background: var(--accent); color: white; border: none; border-radius: var(--radius-full); font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .btn-order:hover { background: var(--accent-dark); }
+        .btn-order:active { transform: translateY(0) scale(0.97); }
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(34, 20, 23, 0.35); backdrop-filter: blur(6px); z-index: 2000; display: none; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+        .modal.show { display: flex; animation: fadeUp 0.35s var(--ease) both; }
+        .balance-modal-content { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: var(--shadow); animation: modalSlideIn 0.5s var(--ease); margin-top: auto; margin-bottom: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 800; color: var(--text-primary); text-transform: none; letter-spacing: -0.2px; }
+        .close-modal { background: none; border: 1px solid transparent; color: var(--text-secondary); font-size: 20px; cursor: pointer; transition: var(--transition); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); line-height: 1; }
+        .close-modal:hover { border-color: var(--border); color: var(--text-primary); }
+        .payment-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 16px 0; }
+        .payment-method { background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; text-align: center; cursor: pointer; transition: var(--transition); min-height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .payment-method:hover { border-color: var(--text-muted); }
+        .payment-method.selected { border-color: var(--accent); background: var(--accent-soft); }
+        .payment-icon { font-size: 20px; margin-bottom: 8px; }
+        .payment-name { font-size: 13px; font-weight: 500; }
+        .amount-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+        .amount-btn { padding: 10px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition); color: var(--text-primary); }
+        .amount-btn:hover { border-color: var(--text-muted); }
+        .amount-btn.selected { background: var(--accent); color: white; border-color: var(--accent); }
+        .custom-amount-input { width: 100%; padding: 12px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; text-align: center; margin: 10px 0; transition: var(--transition); }
+        .custom-amount-input:focus { outline: none; border-color: var(--accent); background: var(--bg-card); }
+        .create-payment-btn { width: 100%; padding: 14px; margin-top: 16px; font-size: 15px; }
+        .history-item { padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; transition: var(--transition); }
+        .history-item:hover { background: var(--bg-tertiary); }
+        .history-item:last-child { border-bottom: none; }
+        .history-info { flex: 1; }
+        .history-amount { font-weight: 600; font-size: 16px; margin-left: 12px; white-space: nowrap; }
+        .history-amount.positive { color: var(--success); }
+        .history-amount.negative { color: var(--danger); }
+        .history-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .history-description { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+        .message { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; max-width: 400px; width: 90%; z-index: 1000; border: 1px solid var(--border); box-shadow: var(--shadow); display: none; }
+        .message.show { display: block; animation: slideInUp 0.5s var(--ease); }
+        .message-title { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 12px; color: var(--text-primary); display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: -0.2px; }
+        .code-display { background: var(--bg-tertiary); border-radius: var(--radius-md); padding: 14px; margin: 16px 0; border: 1px dashed var(--border); text-align: center; font-family: 'Courier New', monospace; font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: 1px; word-break: break-all; }
+        .order-modal-content { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: var(--shadow); animation: modalSlideIn 0.5s var(--ease); }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .form-input { width: 100%; padding: 12px 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; transition: var(--transition); }
+        .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: var(--bg-card); }
+        .form-select { appearance: none; background: var(--bg-tertiary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c6b6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 40px; }
+        .btn-submit { width: 100%; padding: 17px; background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: var(--radius-full); font-size: 16px; font-weight: 700; cursor: pointer; transition: var(--transition); margin-top: 10px; text-transform: none; letter-spacing: 0; }
+        .btn-submit:hover { background: var(--accent-dark); }
+        .btn-submit:active { transform: translateY(0) scale(0.98); }
+        .toast { position: fixed; top: 20px; right: 20px; left: 20px; background: var(--bg-card); color: var(--text-primary); padding: 13px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); border-left: 3px solid var(--accent); box-shadow: var(--shadow); z-index: 10000; display: flex; align-items: center; gap: 10px; animation: slideInDown 0.4s var(--ease); font-size: 13px; max-width: 420px; margin: 0 auto; overflow: hidden; }
+        .toast::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); animation: toastProgress 3s linear forwards; }
+        @keyframes toastProgress { from { width: 100%; } to { width: 0%; } }
+        @keyframes slideInUp { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, -50%); } }
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalSlideIn { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-light); }
+        .email-modal-content { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: var(--shadow); animation: modalSlideIn 0.5s var(--ease); }
+        .email-form { padding: 20px 0; }
+        .email-input-group { margin-bottom: 16px; }
+        .email-label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-secondary); font-size: 14px; }
+        .email-note { font-size: 13px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+        .email-input { width: 100%; padding: 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; transition: var(--transition); margin-bottom: 12px; }
+        .email-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: var(--bg-card); }
+        .continue-btn { width: 100%; padding: 17px; background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: var(--radius-full); font-size: 16px; font-weight: 700; cursor: pointer; transition: var(--transition); margin-top: 8px; text-transform: none; letter-spacing: 0; }
+        .continue-btn:hover { background: var(--accent-dark); }
+        .pvz-search-container { position: relative; margin-bottom: 12px; }
+        .pvz-search-input { width: 100%; padding: 12px 14px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; transition: var(--transition); }
+        .pvz-search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .pvz-search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 14px; }
+        .pvz-results { max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); display: none; margin-top: 4px; box-shadow: var(--shadow-card); }
+        .pvz-results.show { display: block; animation: fadeUp 0.25s var(--ease) both; }
+        .pvz-result-item { padding: 12px; border-bottom: 1px solid var(--border-light); cursor: pointer; transition: var(--transition); }
+        .pvz-result-item:hover { background: var(--bg-tertiary); }
+        .pvz-result-item:last-child { border-bottom: none; }
+        .pvz-city { font-size: 13px; color: var(--accent); font-weight: 500; margin-bottom: 2px; }
+        .pvz-address { font-size: 12px; color: var(--text-secondary); }
+
+        @media (min-width: 768px) {
+            .container { padding: 0 24px; }
+            .hero { padding: 40px 0 30px; }
+            .logo { font-size: 48px; }
+            .logo-mark { height: 48px; }
+            .tagline { font-size: 17px; }
+            .products-grid { grid-template-columns: repeat(3, 1fr); }
+            .search-container { min-width: 300px; }
+        }
+        @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 767px) {
+            .container { padding: 0 18px; }
+            .hero { padding: 25px 0 16px; }
+            .logo { font-size: 32px; }
+            .logo-mark { height: 30px; }
+            .tagline { font-size: 13.5px; margin-bottom: 16px; }
+            .compact-balance-section { padding: 0; margin-bottom: 14px; }
+            .balance-header { margin-bottom: 24px; }
+            .balance-title { font-size: 32px; }
+            .balance-btn { padding: 10px 0; font-size: 19px; font-weight: 400; letter-spacing: 0; }
+            .balance-amount { font-size: 32px; }
+            .balance-currency { font-size: 32px; }
+            .win-code-card { margin-bottom: 40px; }
+            .win-code-title { font-size: 19px; }
+            .wheel-section { margin-bottom: 40px; }
+            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .product-image-container { height: 140px; }
+            .product-name { font-size: 14px; min-height: 40px; }
+            .product-price { font-size: 16px; }
+            .btn-order { padding: 8px 14px; font-size: 13px; }
+            .win-code-toggle { padding: 0; }
+            .win-code-body { padding: 0; padding-top: 14px; }
+            .wheel-track-wrapper { height: 150px; }
+            .wheel-item { width: 120px; height: 120px; }
+            .spin-stats-row { gap: 10px; }
+            .spin-stat-value { font-size: 24px; }
+            .spin-stat-label { font-size: 12.5px; }
+            .payment-methods { grid-template-columns: repeat(2, 1fr); }
+            .amount-buttons { grid-template-columns: repeat(2, 1fr); }
+            .modal { padding: 12px; }
+            .balance-modal-content, .order-modal-content, .email-modal-content { padding: 20px; }
+        }
+        .product-image-slider { position: relative; height: 160px; overflow: hidden; background: var(--bg-tertiary); flex-shrink: 0; touch-action: pan-y; user-select: none; }
+        .slider-track { display: flex; height: 100%; transition: transform 0.45s var(--ease); will-change: transform; }
+        .slider-slide { flex: 0 0 100%; height: 100%; overflow: hidden; }
+        .slider-slide img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+        .slider-dots { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 3; }
+        .slider-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.55); border: none; padding: 0; cursor: pointer; transition: var(--transition); flex-shrink: 0; }
+        .slider-dot.active { background: #fff; transform: scale(1.3); }
+        .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 4; font-size: 13px; color: var(--accent); box-shadow: 0 2px 8px rgba(34,20,23,0.15); transition: var(--transition); opacity: 0; }
+        .slider-arrow-left { left: 6px; }
+        .slider-arrow-right { right: 6px; }
+        .product-card:hover .slider-arrow { opacity: 1; }
+        .slider-arrow:hover { background: var(--accent); color: #fff; }
+
+        .btn-primary, .btn-submit, .continue-btn, .btn-order { position: relative; overflow: hidden; }
+        .btn-primary::after, .btn-submit::after, .continue-btn::after, .btn-order::after {
+            content: ''; position: absolute; top: 0; left: -60%; width: 35%; height: 100%;
+            background: linear-gradient(115deg, transparent, rgba(255,255,255,0.28), transparent);
+            transform: skewX(-18deg); transition: left 0.7s var(--ease); pointer-events: none;
+        }
+        .btn-primary:hover::after, .btn-submit:hover::after, .continue-btn:hover::after, .btn-order:hover::after { left: 130%; }
+
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton-image, .skeleton-line {
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border-light) 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s ease-in-out infinite;
+            border-radius: var(--radius-xs);
+        }
+        .skeleton-card { cursor: default; }
+        .skeleton-image { height: 160px; }
+        .skeleton-line { height: 9px; margin: 10px 16px; }
+        .skeleton-line.short { width: 35%; }
+
+        @keyframes spinPulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+            50% { box-shadow: 0 0 0 6px transparent; }
+        }
+        .spin-btn.spinning { animation: spinPulse 1s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+        @media (max-width: 767px) { .product-image-slider { height: 140px; } }
+
+        .splash-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg-primary);
+        }
+        .splash-screen.splash-hidden { opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .splash-text {
+            display: flex; align-items: baseline; justify-content: center;
+            font-family: 'Source Sans 3', sans-serif; font-weight: 400;
+            font-size: clamp(48px, 13vw, 92px); letter-spacing: -0.3px;
+            color: var(--text-primary); text-transform: lowercase;
+            transform-origin: center center;
+            transition: transform 0.75s cubic-bezier(.65,0,.35,1);
+            will-change: transform;
+        }
+        .splash-text.splash-plain {
+            background: linear-gradient(100deg, var(--text-primary) 25%, #fff 45%, var(--accent-light) 50%, #fff 55%, var(--text-primary) 75%);
+            background-size: 280% 100%;
+            background-position: 220% 0;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: splashShine 1.15s ease-in-out 0.25s 1 both;
+        }
+        @keyframes splashShine {
+            0% { background-position: 220% 0; }
+            100% { background-position: -60% 0; }
+        }
+        .splash-letter {
+            display: inline-block; overflow: hidden;
+            transition: width 0.55s cubic-bezier(.34,1.4,.4,1), opacity 0.4s ease, transform 0.55s cubic-bezier(.34,1.4,.4,1);
+        }
+        .splash-letter-hidden { width: 0; opacity: 0; transform: scale(0.3); }
+        .splash-letter-hidden.splash-reveal { width: 0.64em; opacity: 1; transform: scale(1); }
+        body.splash-active { overflow: hidden; }
+        body.splash-active .container { opacity: 0; }
+        .container { opacity: 1; transition: opacity 0.6s ease; animation: forceRevealContainer 0s linear 5s forwards; }
+        @keyframes forceRevealContainer { to { opacity: 1; } }
+        .splash-screen { animation: forceHideSplash 0s linear 5.3s forwards; }
+        @keyframes forceHideSplash { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400&display=swap" rel="stylesheet">
+</head>
+<body class="splash-active">
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-text splash-plain" id="splashText">vnsk</div>
+    </div>
+    <div class="container">
+        <div class="hero">
+            <img class="logo-mark" src="data:image/png;base64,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" alt="vensko">
+            <h1 class="logo">vensko</h1>
+            <p class="tagline">Эксклюзивные товары • Современный стиль • Премиум качество</p>
+        </div>
+
+        <div class="compact-balance-section">
+            <div class="balance-header">
+                <div class="balance-title">Баланс</div>
+                <div class="balance-title">
+                    <span class="balance-amount" id="balanceAmount">0</span><span class="balance-currency">₽</span>
+                </div>
+            </div>
+            <div class="balance-actions">
+                <button class="balance-btn" id="refreshBalanceBtn">
+                    <span>Обновить</span>
+                </button>
+                <button class="balance-btn" id="depositBtn">
+                    <span>Пополнить</span>
+                </button>
+                <button class="balance-btn" id="balanceHistoryBtn">
+                    <span>История</span>
+                </button>
+                <button class="balance-btn" id="checkPaymentBtn">
+                    <span>Проверить чек</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="win-code-card" id="winCodeCard">
+            <button type="button" class="win-code-toggle" id="winCodeToggle">
+                <span class="win-code-title">Активировать промо-код</span>
+                <span class="win-code-chevron"></span>
+            </button>
+            <div class="win-code-body-wrap">
+                <div class="win-code-body-inner">
+                    <div class="win-code-body">
+                        <div class="input-group">
+                            <input type="text" class="win-code-input" id="winCodeInput" placeholder="Введите win-код">
+                            <button class="btn-primary" id="applyWinCodeBtn">
+                                <span>Активировать</span>
+                            </button>
+                        </div>
+                        <p class="win-code-hint">Промо-код выдаётся при вращении рулетки или администратором</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wheel-section">
+            <div class="wheel-container">
+                <h2 class="wheel-title">Рулетка удачи</h2>
+                <div class="wheel-track-wrapper">
+                    <div class="wheel-center-line"></div>
+                    <div class="wheel-track" id="wheelTrack"></div>
+                </div>
+            </div>
+            <div class="spin-stats-row">
+                <div class="spin-stat">
+                    <div class="spin-stat-value">100%</div>
+                    <div class="spin-stat-label">Шанс на приз</div>
+                </div>
+                <div class="spin-stat">
+                    <div class="spin-stat-value">8,000 ₽</div>
+                    <div class="spin-stat-label">Максимальный выигрыш</div>
+                </div>
+            </div>
+            <button class="btn-primary spin-btn" id="spinButton">
+                <span>Крутить рулетку</span>
+                <span>2,500₽</span>
+            </button>
+        </div>
+
+        <div class="catalog-section">
+            <div class="catalog-header">
+                <h2 class="section-title" style="margin: 0;">Каталог товаров</h2>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Поиск товаров...">
+                </div>
+            </div>
+            <div class="products-grid" id="productsGrid">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="checkPaymentModal">
+        <div class="balance-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Проверить оплату чека PayKeeper</h3>
+                <button class="close-modal" id="closeCheckPaymentModalBtn">×</button>
+            </div>
+            <div id="pendingPaymentsList" style="max-height: 60vh; overflow-y: auto;"></div>
+            <div style="margin-top: 12px;">
+                <label style="font-size:13px;color:var(--text-secondary);display:block;margin-bottom:6px;">Ввести номер чека вручную</label>
+                <input type="text" id="manualInvoiceInput" class="form-input" placeholder="invoice id">
+                <button class="btn-primary" id="manualCheckBtn" style="margin-top:10px;">Проверить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="emailModal">
+        <div class="email-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ваш email для платежа</h3>
+                <button class="close-modal" id="closeEmailModalBtn">×</button>
+            </div>
+            <div class="email-form">
+                <div class="email-input-group">
+                    <label class="email-label">Введите ваш email для получения чека:</label>
+                    <input type="email" class="email-input" id="emailInput" placeholder="example@mail.ru" required>
+                </div>
+                <p class="email-note">
+                    На этот email будет отправлен чек о платеже.
+                    Убедитесь, что email указан верно.
+                </p>
+                <button class="continue-btn" id="continueToPaymentBtn">Продолжить к оплате</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="balanceModal">
+        <div class="balance-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Пополнение баланса</h3>
+                <button class="close-modal" id="closeBalanceModalBtn">×</button>
+            </div>
+            <div class="payment-methods">
+                <div class="payment-method" data-method="paykeeper">
+                    <div class="payment-name">PayKeeper</div>
+                </div>
+            </div>
+            <div class="amount-buttons">
+                <button class="amount-btn" data-amount="500">500 ₽</button>
+                <button class="amount-btn" data-amount="1000">1,000 ₽</button>
+                <button class="amount-btn" data-amount="2500">2,500 ₽</button>
+                <button class="amount-btn" data-amount="5000">5,000 ₽</button>
+                <button class="amount-btn" data-amount="10000">10,000 ₽</button>
+                <button class="amount-btn" data-amount="20000">20,000 ₽</button>
+            </div>
+            <input type="number" class="custom-amount-input" id="customAmount" placeholder="Или введите свою сумму (₽)" min="100" max="100000">
+            <button class="btn-primary create-payment-btn" id="createPaymentBtn">Создать платеж</button>
+        </div>
+    </div>
+
+    <div class="modal" id="historyModal">
+        <div class="balance-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">История операций</h3>
+                <button class="close-modal" id="closeHistoryModalBtn">×</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <div class="message" id="codeMessage">
+        <h3 class="message-title">Поздравляем!</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">Вы выиграли товар:</p>
+        <p id="prizeText" style="font-size: 16px; font-weight: 600; margin-bottom: 8px;"></p>
+        <div class="code-display" id="codeText"></div>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">Используйте этот код при оформлении заказа</p>
+        <div class="input-group">
+            <button class="btn-primary" id="copyBtn" style="flex: 1;">Копировать</button>
+            <button class="btn-primary" id="useCodeBtn" style="flex: 1; background: var(--success);">Использовать</button>
+        </div>
+    </div>
+
+    <div class="message" id="orderSuccessMessage">
+        <h3 class="message-title" style="color: var(--success);">Заказ оформлен</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 8px; font-size: 14px;">Номер вашего заказа:</p>
+        <div class="code-display" id="orderIdText" style="font-size: 20px;"></div>
+        <p style="color: var(--text-secondary); font-size: 13px; margin: 16px 0;">Мы свяжемся с вами в ближайшее время</p>
+        <button class="btn-primary" id="closeSuccessBtn" style="width: 100%;">Продолжить покупки</button>
+    </div>
+
+    <div class="modal" id="orderModal">
+        <div class="order-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Оформление заказа</h3>
+                <button class="close-modal" id="closeModalBtn">×</button>
+            </div>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label class="form-label">ФИО *</label>
+                    <input type="text" class="form-input" name="full_name" required placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-input" name="email" required placeholder="example@mail.ru">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Телефон *</label>
+                    <input type="tel" class="form-input" name="phone" required placeholder="+7 (999) 999-99-99">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Размер *</label>
+                    <select class="form-input form-select" name="size" id="sizeSelect" required>
+                        <option value="">Выберите размер</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Адрес ПВЗ СДЭК *</label>
+                    <div class="pvz-search-container">
+                        <input type="text" class="pvz-search-input" id="pvzSearchInput" placeholder="Поиск по городу...">
+                        <div class="pvz-results" id="pvzResults"></div>
+                    </div>
+                    <select class="form-input form-select" name="pvz_address" id="pvzSelect" required>
+                        <option value="">Выберите ПВЗ СДЭК</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telegram (необязательно)</label>
+                    <input type="text" class="form-input" name="telegram_username" placeholder="@username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Способ оплаты *</label>
+                    <select class="form-input form-select" name="payment_method" id="paymentMethod" required>
+                        <option value="balance">Баланс</option>
+                        <option value="win_code">Win-код</option>
+                        <option value="other">Другой способ</option>
+                    </select>
+                </div>
+                <input type="hidden" name="product_type" id="productType">
+                <input type="hidden" name="product_name" id="productName">
+                <input type="hidden" name="win_code" id="winCodeField">
+                <input type="hidden" name="product_id" id="productId">
+                <button type="submit" class="btn-submit">Подтвердить заказ</button>
+            </form>
+        </div>
+    </div>
+
+    <footer style="
+        background: var(--bg-tertiary);
+        border-top: 1px solid var(--border);
+        margin-top: 40px;
+        padding: 24px 16px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    ">
+        <div class="container" style="max-width: 1200px; margin: 0 auto;">
+            <div style="
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            ">
+                <div>
+                    <h4 style="
+                        font-size: 14px;
+                        font-weight: 600;
+                        margin-bottom: 12px;
+                        color: var(--text-primary);
+                    ">
+                        VNSK • Modern Shop
+                    </h4>
+                    <p style="margin-bottom: 8px; line-height: 1.5;">
+                        Эксклюзивные товары • Современный стиль • Премиум качество
+                    </p>
+                    <p style="margin-bottom: 8px;">
+                        Оператор: ИП Беженару Светлана Евгеньевна
+                    </p>
+                    <p style="margin-bottom: 8px;">
+                        ИНН: 774347643986<br>
+                        ОГРНИП: 774347643986
+                    </p>
+                </div>
+
+                <div>
+                    <h4 style="
+                        font-size: 14px;
+                        font-weight: 600;
+                        margin-bottom: 12px;
+                        color: var(--text-primary);
+                    ">
+                        Контакты
+                    </h4>
+                    <p style="margin-bottom: 8px;">
+                        Связь с менеджером:
+                    </p>
+                    <p style="margin-bottom: 8px;">
+                        Telegram: <a href="https://t.me/vnsk_22" target="_blank" style="color: var(--accent); text-decoration: none;">@vnsk_22</a>
+                    </p>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-light); padding-top: 20px;">
+                <div style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 16px;
+                    justify-content: center;
+                    margin-bottom: 16px;
+                ">
+                    <button class="footer-link-btn" onclick="showTermsModal()">Условия использования</button>
+                    <button class="footer-link-btn" onclick="showPolicyModal()">Политика конфиденциальности</button>
+                </div>
+
+                <p style="text-align: center; font-size: 12px; color: var(--text-muted);">
+                    © 2024 VNSK Wear. Все права защищены.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal" id="termsModal">
+        <div class="balance-modal-content" style="max-height: 80vh;">
+            <div class="modal-header">
+                <h3 class="modal-title">Условия использования</h3>
+                <button class="close-modal" onclick="closeTermsModal()">×</button>
+            </div>
+            <div style="max-height: 60vh; overflow-y: auto; padding-right: 8px; line-height: 1.6; color: var(--text-secondary); font-size: 14px;">
+                <pre style="white-space: pre-wrap; font-family: 'Manrope', sans-serif; margin: 0;" id="termsContent"></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="policyModal">
+        <div class="balance-modal-content" style="max-height: 80vh;">
+            <div class="modal-header">
+                <h3 class="modal-title">Политика конфиденциальности</h3>
+                <button class="close-modal" onclick="closePolicyModal()">×</button>
+            </div>
+            <div style="max-height: 60vh; overflow-y: auto; padding-right: 8px; line-height: 1.6; color: var(--text-secondary); font-size: 14px;">
+                <pre style="white-space: pre-wrap; font-family: 'Manrope', sans-serif; margin: 0;" id="policyContent"></pre>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .footer-link-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .footer-link-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-accent);
+        }
+        @media (max-width: 767px) {
+            .footer-link-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            footer {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+
+    <script>
+        (function runSplashAnimation() {
+            const splashScreen = document.getElementById('splashScreen');
+            const splashText = document.getElementById('splashText');
+            const body = document.body;
+
+            if (!splashScreen || !splashText) {
+                if (body) body.classList.remove('splash-active');
+                return;
+            }
+
+            let finished = false;
+            function finishSplash() {
+                if (finished) return;
+                finished = true;
+                try {
+                    body.classList.remove('splash-active');
+                    splashScreen.classList.add('splash-hidden');
+                    setTimeout(() => { splashScreen.style.display = 'none'; }, 550);
+                } catch (e) {
+                    body.classList.remove('splash-active');
+                    splashScreen.style.display = 'none';
+                }
+            }
+
+            // Что бы ни случилось внутри анимации — через 3.2с сайт точно
+            // покажется. Раньше при любой ошибке в цепочке setTimeout сайт
+            // мог остаться скрытым (opacity:0) навсегда, потому что
+            // класс splash-active было некому снять.
+            const safetyNet = setTimeout(finishSplash, 3200);
+
+            try {
+                const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduceMotion) { finishSplash(); return; }
+
+                setTimeout(() => {
+                    try {
+                        splashText.classList.remove('splash-plain');
+                        splashText.innerHTML =
+                            '<span class="splash-letter">v</span>' +
+                            '<span class="splash-letter splash-letter-hidden" id="letterE">e</span>' +
+                            '<span class="splash-letter">n</span>' +
+                            '<span class="splash-letter">s</span>' +
+                            '<span class="splash-letter">k</span>' +
+                            '<span class="splash-letter splash-letter-hidden" id="letterO">o</span>';
+
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                const le = document.getElementById('letterE');
+                                const lo = document.getElementById('letterO');
+                                if (le) le.classList.add('splash-reveal');
+                                if (lo) lo.classList.add('splash-reveal');
+                            });
+                        });
+
+                        setTimeout(() => {
+                            try {
+                                const logo = document.querySelector('.logo');
+                                if (logo) {
+                                    const logoRect = logo.getBoundingClientRect();
+                                    const textRect = splashText.getBoundingClientRect();
+                                    if (textRect.height > 0 && logoRect.height > 0) {
+                                        const scale = logoRect.height / textRect.height;
+                                        const dx = (logoRect.left + logoRect.width / 2) - (textRect.left + textRect.width / 2);
+                                        const dy = (logoRect.top + logoRect.height / 2) - (textRect.top + textRect.height / 2);
+                                        splashText.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+                                    }
+                                }
+                            } catch (e) { /* если позицию посчитать не удалось — просто доиграем без точной посадки */ }
+
+                            body.classList.remove('splash-active');
+                            setTimeout(() => {
+                                clearTimeout(safetyNet);
+                                finishSplash();
+                            }, 500);
+                        }, 620);
+                    } catch (e) {
+                        clearTimeout(safetyNet);
+                        finishSplash();
+                    }
+                }, 1300);
+            } catch (e) {
+                clearTimeout(safetyNet);
+                finishSplash();
+            }
+        })();
+
+        let isSpinning = false, allProducts = [], wheelItems = [], wheelItemWidth = 160, wheelRepetitions = 8, currentTranslate = 0;
+        let centerOffset = 0;
+        let currentWinCode = null, currentWinProduct = null, currentWinPrice = 0;
+        let currentBalance = 0;
+        let selectedPaymentMethod = 'paykeeper';
+        let selectedAmount = 0;
+        let userEmail = null;
+        let pendingAmountForEmail = 0;
+        let allPvzAddresses = [];
+
+        const wheelTrack = document.getElementById('wheelTrack');
+        const spinButton = document.getElementById('spinButton');
+        const codeMessage = document.getElementById('codeMessage');
+        const codeText = document.getElementById('codeText');
+        const prizeText = document.getElementById('prizeText');
+        const orderSuccessMessage = document.getElementById('orderSuccessMessage');
+        const orderIdText = document.getElementById('orderIdText');
+        const orderModal = document.getElementById('orderModal');
+        const productsGrid = document.getElementById('productsGrid');
+        const sizeSelect = document.getElementById('sizeSelect');
+        const pvzSelect = document.getElementById('pvzSelect');
+        const pvzSearchInput = document.getElementById('pvzSearchInput');
+        const pvzResults = document.getElementById('pvzResults');
+        const copyBtn = document.getElementById('copyBtn');
+        const useCodeBtn = document.getElementById('useCodeBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+        const winCodeInput = document.getElementById('winCodeInput');
+        const winCodeField = document.getElementById('winCodeField');
+        const searchInput = document.getElementById('searchInput');
+        const applyWinCodeBtn = document.getElementById('applyWinCodeBtn');
+        const balanceAmount = document.getElementById('balanceAmount');
+        const refreshBalanceBtn = document.getElementById('refreshBalanceBtn');
+        const depositBtn = document.getElementById('depositBtn');
+        const balanceHistoryBtn = document.getElementById('balanceHistoryBtn');
+        const balanceModal = document.getElementById('balanceModal');
+        const historyModal = document.getElementById('historyModal');
+        const closeBalanceModalBtn = document.getElementById('closeBalanceModalBtn');
+        const closeHistoryModalBtn = document.getElementById('closeHistoryModalBtn');
+        const paymentMethodBtns = document.querySelectorAll('.payment-method');
+        const amountBtns = document.querySelectorAll('.amount-btn');
+        const customAmountInput = document.getElementById('customAmount');
+        const createPaymentBtn = document.getElementById('createPaymentBtn');
+        const historyList = document.getElementById('historyList');
+        const paymentMethodSelect = document.getElementById('paymentMethod');
+        const emailModal = document.getElementById('emailModal');
+        const emailInput = document.getElementById('emailInput');
+        const continueToPaymentBtn = document.getElementById('continueToPaymentBtn');
+        const closeEmailModalBtn = document.getElementById('closeEmailModalBtn');
+        const checkPaymentBtn = document.getElementById('checkPaymentBtn');
+        const checkPaymentModal = document.getElementById('checkPaymentModal');
+        const closeCheckPaymentModalBtn = document.getElementById('closeCheckPaymentModalBtn');
+        const pendingPaymentsList = document.getElementById('pendingPaymentsList');
+        const manualInvoiceInput = document.getElementById('manualInvoiceInput');
+        const manualCheckBtn = document.getElementById('manualCheckBtn');
+        const winCodeCard = document.getElementById('winCodeCard');
+        const winCodeToggle = document.getElementById('winCodeToggle');
+
+        Telegram.WebApp && Telegram.WebApp.ready && Telegram.WebApp.ready();
+        Telegram.WebApp && Telegram.WebApp.expand && Telegram.WebApp.expand();
+
+        window.addEventListener('load', function() {
+            loadUserData();
+            loadProducts();
+            loadPvzAddresses();
+            document.getElementById('termsContent').textContent = `1. Общие положения
+1.1. Настоящие Условия регулируют порядок использования mini-app «vnsk.wear» в Telegram.
+1.2. Оператором приложения является ИП Беженару Светлана Евгеньевна, зарегистрированная в Российской Федерации.
+1.3. Используя приложение, Пользователь подтверждает согласие с настоящими Условиями.
+
+2. Продажа товаров
+2.1. В приложении реализуются товары категории «одежда и аксессуары».
+2.2. Оплата осуществляется через Paykeeper (СБП, банковские карты, Я Сплит) и криптовалюту (USDT).
+2.3. Курс при оплате криптовалютой устанавливается оператором приложения и доводится до сведения клиента. Риск волатильности несёт клиент.
+2.4. Доставка осуществляется через СДЭК и другие службы. Передача заказа в службу доставки гарантируется в течение 7 дней, далее сроки зависят от работы службы доставки.
+2.5. Возврат и обмен возможны в течение 7 дней при условии:
+-товар неношеный, с бирками и в оригинальной упаковке;
+-расходы на логистику в обе стороны оплачивает клиент;
+-при возврате удерживаются 5% НДС и 6% подоходного налога.
+3. Рулетка (игра на удачу)
+3.1. Участие в рулетке осуществляется за плату — 2500 руб. за одну прокрутку.
+3.2. Призом является любой товар из ассортимента.
+3.3. Клиент моментально получает промо-код, который можно обменять на выигранный товар. Доставка осуществляется по стандартной логистической цепочке.
+3.4. Если выбранный товар отсутствует на складе, менеджер связывается с клиентом для оформления предзаказа, замены на аналогичный товар или возврата средств.
+3.5. Ограничений на количество прокруток нет.
+3.6. Рулетка не является азартной игрой, лотереей или средством получения дохода.
+
+4. Ограничения
+4.1. Пользователи обязаны воздерживаться от публикации оскорбительных сообщений, нецензурной лексики, изображений, нарушающих права и свободы других лиц.
+4.2. Администрация вправе блокировать доступ к приложению при нарушении правил.
+
+5. Ответственность
+5.1. Оператор не несёт ответственности за задержки доставки, технические сбои, действия сторонних сервисов.
+5.2. Пользователь самостоятельно несёт ответственность за корректность предоставленных данных.
+5.3. Оператор гарантирует качество товара и его соответствие описанию.
+5.4. Оператор не несёт ответственности за утерю, передачу третьим лицам или использование выигрышных промо‑кодов без ведома Пользователя. Ответственность за сохранность и контроль доступа к коду полностью лежит на Пользователе.
+
+
+6. Применимое право и юрисдикция
+6.1. Настоящие Условия регулируются законодательством Российской Федерации.
+6.2. Все споры подлежат рассмотрению в судах по месту регистрации ИП.
+
+7. Контактные данные
+ИП Беженару Светлана Евгеньевна
+ИНН: 774347643986
+ОГРНИП: 774347643986
+Связь с менеджером: Telegram @vnsk_22`;
+            document.getElementById('policyContent').textContent = `Политика конфиденциальности mini-app «vnsk.wear»
+1. Общие положения
+1.1. Настоящая Политика определяет порядок обработки персональных данных пользователей mini-app «vnsk.wear».
+1.2. Оператором данных является ИП Беженару Светлана Евгеньевна.
+1.3. Обработка данных осуществляется в соответствии с ФЗ-152 «О персональных данных».
+
+2. Состав собираемых данных
+-ФИО
+-Телефон
+-Адрес доставки
+-Email
+-(Telegram ID не передаётся оператору)
+
+3. Цели обработки
+Оформление и доставка заказов
+
+Участие в рулетке
+
+Рассылка уведомлений и рекламных материалов
+
+Ведение бухгалтерского и налогового учёта
+
+4. Основание обработки
+4.1. Обработка данных осуществляется на основании согласия пользователя.
+4.2. Согласие выражается нажатием кнопки «Согласен» или установкой галочки при оформлении заказа.
+4.3. Отдельный отзыв согласия без удаления данных не предусмотрен.
+
+5. Хранение и удаление данных
+5.1. Данные хранятся в течение 5 лет.
+5.2. Пользователь вправе запросить удаление своих данных, направив обращение оператору.
+
+6. Передача данных третьим лицам
+6.1. Для обработки данных используются сервисы Paykeeper и МойСклад.
+6.2. Данные могут передаваться указанным сервисам исключительно для целей оплаты и учёта.
+6.3. Данные передаются курьерским службам (СДЭК, Почта России) для доставки заказов.
+6.4. Telegram ID не передаётся оператору.
+
+7. Cookies и аналитика
+7.1. Приложение не использует сторонние аналитические инструменты (Google Analytics, Яндекс.Метрика).
+7.2. Cookies применяются только для технической работы mini-app.
+
+8. Права пользователя
+Запрос на удаление данных
+
+Запрос на изменение данных
+
+Отказ от получения рекламных рассылок
+
+9. Защита данных
+9.1. Оператор принимает меры для защиты данных от несанкционированного доступа.
+9.2. Применяются меры резервного копирования.
+9.3. Ответственное лицо за обработку данных не назначено, доступ ограничен уполномоченным лицом.
+
+10. Контактные данные
+ИП Беженару Светлана Евгеньевна
+ИНН: 774347643986
+ОГРНИП: 774347643986
+Связь с менеджером: Telegram @vnsk_22`;
+        });
+
+        function showToast(message) {
+            document.querySelectorAll('.toast').forEach(toast => toast.remove());
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>${message}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function loadUserData() {
+            try {
+                const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+                const username = Telegram.WebApp.initDataUnsafe.user?.username;
+                const firstName = Telegram.WebApp.initDataUnsafe.user?.first_name;
+                const lastName = Telegram.WebApp.initDataUnsafe.user?.last_name;
+                if (!userId) {
+                    showToast('Пользователь не определен');
+                    return;
+                }
+                const response = await fetch('/get_user_data', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    currentBalance = result.balance;
+                    userEmail = result.email;
+                    updateBalanceDisplay();
+                    if (userEmail && emailInput) {
+                        emailInput.value = userEmail;
+                    }
+                } else {
+                    const registerResponse = await fetch('/register_or_get_balance', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            user_id: userId,
+                            username: username || '',
+                            first_name: firstName || '',
+                            last_name: lastName || ''
+                        })
+                    });
+                    const registerResult = await registerResponse.json();
+                    if (registerResult.success) {
+                        currentBalance = registerResult.balance;
+                        updateBalanceDisplay();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showToast('Ошибка соединения с сервером');
+            }
+        }
+
+        let displayedBalance = 0;
+        let balanceAnimFrame = null;
+        function animateBalanceTo(target) {
+            const from = displayedBalance;
+            if (from === target) { balanceAmount.textContent = target.toLocaleString('ru-RU'); return; }
+            const duration = 500;
+            const start = performance.now();
+            if (balanceAnimFrame) cancelAnimationFrame(balanceAnimFrame);
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                const value = Math.round(from + (target - from) * eased);
+                balanceAmount.textContent = value.toLocaleString('ru-RU');
+                if (p < 1) {
+                    balanceAnimFrame = requestAnimationFrame(tick);
+                } else {
+                    displayedBalance = target;
+                }
+            }
+            balanceAnimFrame = requestAnimationFrame(tick);
+        }
+
+        function updateBalanceDisplay() {
+            animateBalanceTo(currentBalance);
+            const spinBtn = document.getElementById('spinButton');
+            if (spinBtn) {
+                if (currentBalance < 2500) {
+                    spinBtn.disabled = true;
+                    spinBtn.innerHTML = '<span>Недостаточно средств</span><span>2,500₽</span>';
+                } else {
+                    spinBtn.disabled = false;
+                    spinBtn.innerHTML = '<span>Крутить рулетку</span><span>2,500₽</span>';
+                }
+            }
+        }
+
+        winCodeToggle.onclick = function() {
+            winCodeCard.classList.toggle('open');
+        };
+
+        refreshBalanceBtn.onclick = loadUserData;
+
+        depositBtn.onclick = function() {
+            selectedAmount = 0;
+            customAmountInput.value = '';
+            amountBtns.forEach(btn => btn.classList.remove('selected'));
+            paymentMethodBtns.forEach(btn => btn.classList.remove('selected'));
+            paymentMethodBtns[0].classList.add('selected');
+            selectedPaymentMethod = 'paykeeper';
+            balanceModal.classList.add('show');
+        };
+
+        closeEmailModalBtn.onclick = function() {
+            emailModal.classList.remove('show');
+            balanceModal.classList.add('show');
+        };
+
+        balanceHistoryBtn.onclick = async function() {
+            try {
+                const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+                if (!userId) return;
+                const response = await fetch('/get_balance_history', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({user_id: userId})
+                });
+                const result = await response.json();
+                if (result.success) {
+                    displayHistory(result.history);
+                    historyModal.classList.add('show');
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+                showToast('Ошибка загрузки истории');
+            }
+        };
+
+        closeBalanceModalBtn.onclick = function() {
+            balanceModal.classList.remove('show');
+        };
+
+        closeHistoryModalBtn.onclick = function() {
+            historyModal.classList.remove('show');
+        };
+
+        paymentMethodBtns.forEach(btn => {
+            btn.onclick = function() {
+                paymentMethodBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPaymentMethod = this.dataset.method;
+            };
+        });
+
+        amountBtns.forEach(btn => {
+            btn.onclick = function() {
+                amountBtns.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedAmount = parseInt(this.dataset.amount);
+                customAmountInput.value = '';
+            };
+        });
+
+        customAmountInput.oninput = function() {
+            amountBtns.forEach(b => b.classList.remove('selected'));
+            selectedAmount = parseInt(this.value) || 0;
+        };
+
+        createPaymentBtn.onclick = async function() {
+            const amount = selectedAmount || parseInt(customAmountInput.value);
+            if (!amount || amount < 3 || amount > 100000) {
+                showToast('Введите сумму от 100 до 100,000 ₽');
+                return;
+            }
+            pendingAmountForEmail = amount;
+            balanceModal.classList.remove('show');
+            emailModal.classList.add('show');
+        };
+
+        continueToPaymentBtn.onclick = async function() {
+            const email = emailInput.value.trim();
+            if (!email || !validateEmail(email)) {
+                showToast('Введите корректный email');
+                return;
+            }
+
+            try {
+                const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+                if (!userId) {
+                    showToast('Ошибка пользователя');
+                    return;
+                }
+
+                showToast('Создание платежа...');
+
+                const response = await fetch('/create_paykeeper_payment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: userId,
+                        email: email,
+                        amount: pendingAmountForEmail
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    userEmail = email;
+                    emailModal.classList.remove('show');
+
+
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = result.payment_url;
+                    form.target = 'paykeeper_payment_window';
+                    form.style.display = 'none';
+
+                    for (const [key, value] of Object.entries(result.form_data)) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        input.value = value;
+                        form.appendChild(input);
+                    }
+
+                    document.body.appendChild(form);
+
+                    // Открываем оплату в отдельном окне/вкладке — если бы форма
+                    // отправлялась в текущем окне, страница мини-аппа тут же
+                    // выгружалась бы из памяти вместе со скриптом, который должен
+                    // ниже опрашивать статус оплаты и зачислять баланс. Именно
+                    // из-за этого раньше баланс не пополнялся: страница с логикой
+                    // проверки платежа уничтожалась в момент перехода на PayKeeper.
+                    const paymentWindow = window.open('', 'paykeeper_payment_window');
+                    form.submit();
+
+                    if (!paymentWindow || paymentWindow.closed) {
+                        // Некоторые встроенные браузеры (в т.ч. иногда внутри Telegram)
+                        // блокируют window.open — тогда честно уходим тем же способом,
+                        // что и раньше, чтобы оплата хотя бы прошла, просто без
+                        // автоматической проверки на этой странице.
+                        form.target = '';
+                        form.submit();
+                    }
+
+                    showToast('Переход к оплате...');
+                    checkPaykeeperPayment(result.invoice_id);
+                } else {
+                    showToast('' + (result.message || 'Ошибка создания платежа'));
+                    emailModal.classList.remove('show');
+                    balanceModal.classList.add('show');
+                }
+            } catch (error) {
+                console.error('Payment creation error:', error);
+                showToast('Ошибка соединения с сервером');
+                emailModal.classList.remove('show');
+                balanceModal.classList.add('show');
+            }
+        };
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function checkPaykeeperPayment(invoiceId) {
+            let attempts = 0;
+            const maxAttempts = 30;
+            let completed = false;
+
+            const checkInterval = setInterval(async () => {
+                if (completed) {
+                    clearInterval(checkInterval);
+                    return;
+                }
+
+                attempts++;
+                try {
+                    const response = await fetch('/manual_confirm_payment', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ invoice_id: invoiceId })
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        completed = true;
+                        clearInterval(checkInterval);
+                        if (!result.already_completed) {
+                            currentBalance += result.amount;
+                            updateBalanceDisplay();
+                            showToast(`Платеж на ${result.amount} ₽ зачислен!`);
+                        } else {
+                            showToast('Платеж уже был зачислен ранее');
+                        }
+                        return;
+                    }
+
+                    if (attempts >= maxAttempts) {
+                        clearInterval(checkInterval);
+                        showToast('Для проверки статуса нажмите кнопку "Проверить чеки"');
+                    }
+                } catch (error) {
+                    console.error('Check payment error:', error);
+                    if (attempts >= maxAttempts) {
+                        clearInterval(checkInterval);
+                    }
+                }
+            }, 5000);
+        }
+
+
+
+        function displayHistory(history) {
+            if (!history || history.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">Нет операций</p>';
+                return;
+            }
+            let html = '';
+            history.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleString('ru-RU');
+                const isPositive = item.amount > 0;
+                const amountClass = isPositive ? 'positive' : 'negative';
+                const amountSign = isPositive ? '+' : '';
+                html += `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div style="font-weight: 500; font-size: 14px;">${item.type === 'deposit' ? 'Пополнение' : 'Списание'}</div>
+                            ${item.description ? `<div class="history-description">${item.description}</div>` : ''}
+                            <div class="history-date">${date}</div>
+                        </div>
+                        <div class="history-amount ${amountClass}">${amountSign}${item.amount} ₽</div>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+
+        async function loadPvzAddresses() {
+            try {
+                const response = await fetch('/get_pvz_addresses');
+                const result = await response.json();
+                if (result.success && result.pvz_addresses) {
+                    allPvzAddresses = result.pvz_addresses;
+                    pvzSelect.innerHTML = '<option value="">Выберите ПВЗ СДЭК</option>';
+                    const groupedByCity = {};
+                    allPvzAddresses.forEach(pvz => {
+                        const match = pvz.match(/^(.+?),\s*ПВЗ СДЭК:/);
+                        let city = '';
+                        if (match) {
+                            city = match[1].trim();
+                        } else {
+                            const parts = pvz.split(',');
+                            city = parts.length ? parts[0].trim() : 'Другие';
+                        }
+                        if (!groupedByCity[city]) {
+                            groupedByCity[city] = [];
+                        }
+                        groupedByCity[city].push(pvz);
+                    });
+                    Object.keys(groupedByCity)
+                        .sort((a, b) => a.localeCompare(b, 'ru'))
+                        .forEach(city => {
+                            const optgroup = document.createElement('optgroup');
+                            optgroup.label = city;
+                            groupedByCity[city].forEach(pvz => {
+                                const option = document.createElement('option');
+                                option.value = pvz;
+                                const address = pvz.replace(`${city}, ПВЗ СДЭК: `, '');
+                                const shortAddress = address.length > 60
+                                    ? address.substring(0, 60) + '...'
+                                    : address;
+                                option.textContent = shortAddress;
+                                option.title = pvz;
+                                optgroup.appendChild(option);
+                            });
+                            pvzSelect.appendChild(optgroup);
+                        });
+                    setupPvzSearch();
+                }
+            } catch (error) {
+                console.error('Error loading PVZ addresses:', error);
+            }
+        }
+
+        function setupPvzSearch() {
+            let searchCache = null;
+            pvzSearchInput.addEventListener('input', debounce(function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                if (!searchTerm) {
+                    pvzResults.classList.remove('show');
+                    return;
+                }
+                if (!searchCache) {
+                    searchCache = allPvzAddresses.map(pvz => ({
+                        full: pvz,
+                        lower: pvz.toLowerCase()
+                    }));
+                }
+                const filtered = searchCache
+                    .filter(item => item.lower.includes(searchTerm))
+                    .slice(0, 200)
+                    .map(item => item.full);
+                displayPvzResults(filtered);
+            }, 300));
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func.apply(this, args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        pvzSearchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            if (!searchTerm) {
+                pvzResults.classList.remove('show');
+                return;
+            }
+            const filtered = allPvzAddresses.filter(pvz => pvz.toLowerCase().includes(searchTerm));
+            displayPvzResults(filtered);
+        });
+
+        function displayPvzResults(results) {
+            if (results.length === 0) {
+                pvzResults.innerHTML = '<div class="pvz-result-item" style="color: var(--text-muted); font-style: italic;">Ничего не найдено</div>';
+                pvzResults.classList.add('show');
+                return;
+            }
+            let html = '';
+            results.forEach(pvz => {
+                const match = pvz.match(/^(.+?),\s*ПВЗ СДЭК:\s*(.+)/);
+                if (match) {
+                    const city = match[1];
+                    const address = match[2];
+                    html += `
+                        <div class="pvz-result-item" data-pvz="${pvz}">
+                            <div class="pvz-city">${city}</div>
+                            <div class="pvz-address">${address}</div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="pvz-result-item" data-pvz="${pvz}">
+                            <div class="pvz-city">Адрес</div>
+                            <div class="pvz-address">${pvz}</div>
+                        </div>
+                    `;
+                }
+            });
+            pvzResults.innerHTML = html;
+            pvzResults.classList.add('show');
+            document.querySelectorAll('.pvz-result-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const pvz = this.dataset.pvz;
+                    pvzSelect.value = pvz;
+                    pvzSearchInput.value = '';
+                    pvzResults.classList.remove('show');
+                });
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!pvzSearchInput.contains(e.target) && !pvzResults.contains(e.target)) {
+                pvzResults.classList.remove('show');
+            }
+        });
+
+        searchInput.addEventListener('input', filterProducts);
+
+        copyBtn.onclick = function() {
+            const code = codeText.textContent.trim();
+            if (!code) {
+                showToast('Нет win-кода для копирования');
+                return;
+            }
+            navigator.clipboard.writeText(code).then(function() {
+                copyBtn.innerHTML = 'Скопировано';
+                copyBtn.style.background = 'var(--success)';
+                setTimeout(() => {
+                    copyBtn.innerHTML = 'Копировать';
+                    copyBtn.style.background = '';
+                }, 2000);
+            }).catch(function() {
+                showToast('Ошибка при копировании');
+            });
+        };
+
+        useCodeBtn.onclick = async function() {
+            if (!currentWinProduct) {
+                showToast('Нет доступного товара');
+                return;
+            }
+            const product = allProducts.find(p => p.name === currentWinProduct);
+            if (product) {
+                showOrderForm(
+                    product.id,
+                    product.name,
+                    'win_code',
+                    product.available_sizes || {},
+                    currentWinPrice
+                );
+            }
+        };
+
+        closeModalBtn.onclick = function() {
+            orderModal.classList.remove('show');
+        };
+
+        closeSuccessBtn.onclick = function() {
+            orderSuccessMessage.style.display = 'none';
+        };
+
+        applyWinCodeBtn.onclick = async function applyWinCode() {
+            const code = winCodeInput.value.trim();
+            if (!code) {
+                showToast('Введите win-код');
+                return;
+            }
+            try {
+                const response = await fetch('/check_win_code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        win_code: code,
+                        user_id: Telegram.WebApp.initDataUnsafe.user?.id
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    const useCheckResponse = await fetch('/check_win_code_without_use', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            win_code: code,
+                            user_id: Telegram.WebApp.initDataUnsafe.user?.id
+                        })
+                    });
+                    const useCheckResult = await useCheckResponse.json();
+                    if (!useCheckResult.available) {
+                        showToast('Код уже использован или недействителен');
+                        return;
+                    }
+                    currentWinCode = code;
+                    currentWinProduct = result.product_name;
+                    currentWinPrice = result.product_price;
+                    const product = allProducts.find(p => p.name === result.product_name);
+                    if (product) {
+                        showOrderForm(product.id, result.product_name, 'win_code', product.available_sizes || {}, result.product_price);
+                        winCodeInput.value = '';
+                        showToast('Код успешно проверен!');
+                    } else {
+                        showToast('Товар не найден');
+                    }
+                } else {
+                    showToast('' + (result.message || 'Неверный код'));
+                }
+            } catch (error) {
+                console.error('Apply code error:', error);
+                showToast('Ошибка проверки кода');
+            }
+        };
+
+        function filterProducts() {
+            const term = searchInput.value.toLowerCase();
+            const filtered = allProducts.filter(p =>
+                p.name.toLowerCase().includes(term) ||
+                (p.description && p.description.toLowerCase().includes(term))
+            );
+            displayProducts(filtered);
+        }
+
+
+
+        function showProductSkeletons(count) {
+            const items = Array.from({ length: count }).map(() => `
+                <div class="product-card skeleton-card visible">
+                    <div class="skeleton-image"></div>
+                    <div class="product-details">
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line" style="width:85%"></div>
+                        <div class="skeleton-line" style="width:55%"></div>
+                    </div>
+                </div>
+            `).join('');
+            productsGrid.innerHTML = items;
+        }
+
+        async function loadProducts() {
+            showProductSkeletons(8);
+            try {
+                const response = await fetch('/get_products');
+                const products = await response.json();
+                allProducts = products;
+                displayProducts(products);
+                initWheel(products);
+            } catch (error) {
+                console.error('Error loading products:', error);
+                showToast('Ошибка загрузки товаров');
+            }
+        }
+
+        const cardRevealObserver = ('IntersectionObserver' in window)
+            ? new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        cardRevealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+            : null;
+
+        function revealCard(card, index) {
+            if (cardRevealObserver) {
+                card.style.transitionDelay = ((index % 6) * 0.06) + 's';
+                cardRevealObserver.observe(card);
+                // Safety net: guarantee visibility even if the observer never fires
+                setTimeout(() => card.classList.add('visible'), 2500);
+            } else {
+                card.classList.add('visible');
+            }
+        }
+
+        const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/300x200/f0f0f0/8e8e93?text=No+Image';
+
+        let webpSupported = null;
+        function checkWebpSupport(callback) {
+            if (webpSupported !== null) { callback(webpSupported); return; }
+            const testImg = new Image();
+            testImg.onload = () => { webpSupported = testImg.width > 0 && testImg.height > 0; callback(webpSupported); };
+            testImg.onerror = () => { webpSupported = false; callback(webpSupported); };
+            testImg.src = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=';
+        }
+
+        function attachImageFallback(img) {
+            const showPlaceholder = () => {
+                if (img.dataset.fallbackApplied) return;
+                img.dataset.fallbackApplied = '1';
+                img.src = PLACEHOLDER_IMAGE;
+            };
+        
+            // Случай 1: обычная ошибка загрузки (битая ссылка, сеть)
+            img.addEventListener('error', showPlaceholder);
+        
+            // Случай 2: файл скачался, но не смог отрисоваться — так ведут себя
+            // webp-картинки на старых мобильных WebView внутри Telegram: событие
+            // 'error' там не всплывает, просто naturalWidth/naturalHeight остаются 0
+            img.addEventListener('load', () => {
+                if (img.naturalWidth === 0 || img.naturalHeight === 0) showPlaceholder();
+            });
+        
+            // Случай 3: заранее известно, что webp не поддерживается этим устройством —
+            // не ждём тихого сбоя, сразу подменяем картинку
+            if (/\.webp(\?|$)/i.test(img.src)) {
+                checkWebpSupport(supported => { if (!supported) showPlaceholder(); });
+            }
+        }
+
+        function displayProducts(products) {
+            productsGrid.innerHTML = '';
+            products.forEach((product, index) => {
+                const sizes = product.available_sizes || {};
+                const availableSizes = Object.keys(sizes).filter(size => sizes[size] > 0);
+                const card = document.createElement('div');
+                card.className = 'product-card';
+        
+                const allImages = [];
+                if (product.image_url) allImages.push(product.image_url);
+                if (Array.isArray(product.images)) {
+                    product.images.forEach(img => { if (img && !allImages.includes(img)) allImages.push(img); });
+                }
+                const hasMultiple = allImages.length > 1;
+        
+                const sliderId = `slider-${product.id}`;
+                const slidesHtml = allImages.map(src => `
+                    <div class="slider-slide">
+                        <img src="${src}" alt="${product.name}" class="product-photo" referrerpolicy="no-referrer">
+                    </div>
+                `).join('');
+        
+                const dotsHtml = hasMultiple
+                    ? `<div class="slider-dots">${allImages.map((_, i) => `<button class="slider-dot${i===0?' active':''}" data-index="${i}"></button>`).join('')}</div>`
+                    : '';
+        
+                const arrowsHtml = hasMultiple
+                    ? `<button class="slider-arrow slider-arrow-left">&#8249;</button><button class="slider-arrow slider-arrow-right">&#8250;</button>`
+                    : '';
+        
+                const sizeTags = availableSizes.map(size => `
+                    <span class="size-tag ${sizes[size] > 0 ? 'available' : ''}">${size}</span>
+                `).join('');
+        
+                card.innerHTML = `
+                    ${availableSizes.length > 0 ? '<span class="product-badge">В наличии</span>' : ''}
+                    <div class="product-image-slider" id="${sliderId}">
+                        <div class="slider-track">${slidesHtml}</div>
+                        ${dotsHtml}
+                        ${arrowsHtml}
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">${product.name}</h3>
+                        ${availableSizes.length > 0 ? `<div class="product-sizes">${sizeTags}</div>` : ''}
+                        <div class="product-footer">
+                            <div class="product-price">${product.price}</div>
+                            <button class="btn-order"
+                                    data-id="${product.id}"
+                                    data-name="${product.name}"
+                                    data-price="${product.price}"
+                                    data-type="regular"
+                                    data-sizes='${JSON.stringify(sizes)}'>
+                                Заказать
+                            </button>
+                        </div>
+                    </div>
+                `;
+                productsGrid.appendChild(card);
+                revealCard(card, index);
+        
+                card.querySelectorAll('.product-photo').forEach(img => attachImageFallback(img));
+        
+                if (allImages.length > 0) {
+                    initSlider(sliderId, allImages.length);
+                }
+            });
+        
+            document.querySelectorAll('.btn-order').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.dataset.id;
+                    const name = this.dataset.name;
+                    const price = parseInt(this.dataset.price);
+                    const type = this.dataset.type;
+                    const sizes = JSON.parse(this.dataset.sizes || '{}');
+                    if (currentBalance < price && type !== 'win_code') {
+                        showToast(`Недостаточно средств. Требуется: ${price} ₽`);
+                        depositBtn.click();
+                        return;
+                    }
+                    currentWinCode = null;
+                    currentWinProduct = null;
+                    showOrderForm(id, name, type, sizes, price);
+                });
+            });
+        }
+        
+        function initSlider(sliderId, total) {
+            if (total <= 1) return;
+            const container = document.getElementById(sliderId);
+            if (!container) return;
+        
+            const track = container.querySelector('.slider-track');
+            const dots = container.querySelectorAll('.slider-dot');
+            const btnLeft = container.querySelector('.slider-arrow-left');
+            const btnRight = container.querySelector('.slider-arrow-right');
+            let current = 0;
+        
+            function goTo(idx) {
+                current = (idx + total) % total;
+                track.style.transform = `translateX(-${current * 100}%)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            }
+        
+            if (btnLeft) btnLeft.addEventListener('click', e => { e.stopPropagation(); goTo(current - 1); });
+            if (btnRight) btnRight.addEventListener('click', e => { e.stopPropagation(); goTo(current + 1); });
+            dots.forEach(dot => dot.addEventListener('click', e => { e.stopPropagation(); goTo(parseInt(dot.dataset.index)); }));
+        
+            let startX = 0, startY = 0, isDragging = false, isHorizontal = null;
+        
+            container.addEventListener('touchstart', e => {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                isDragging = true;
+                isHorizontal = null;
+            }, { passive: true });
+        
+            container.addEventListener('touchmove', e => {
+                if (!isDragging) return;
+                const dx = e.touches[0].clientX - startX;
+                const dy = e.touches[0].clientY - startY;
+                if (isHorizontal === null) {
+                    isHorizontal = Math.abs(dx) > Math.abs(dy);
+                }
+                if (isHorizontal) e.preventDefault();
+            }, { passive: false });
+        
+            container.addEventListener('touchend', e => {
+                if (!isDragging || !isHorizontal) { isDragging = false; return; }
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+                isDragging = false;
+            });
+        
+            let mouseStartX = 0, mouseDown = false;
+            container.addEventListener('mousedown', e => { mouseStartX = e.clientX; mouseDown = true; });
+            container.addEventListener('mousemove', e => { if (mouseDown) e.preventDefault(); });
+            container.addEventListener('mouseup', e => {
+                if (!mouseDown) return;
+                const dx = e.clientX - mouseStartX;
+                if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+                mouseDown = false;
+            });
+            container.addEventListener('mouseleave', () => { mouseDown = false; });
+        }
+
+        function initWheel(products) {
+            if (!products.length) return;
+            checkWebpSupport(supported => buildWheelItems(products, supported));
+        }
+
+        function buildWheelItems(products, webpOk) {
+            wheelTrack.innerHTML = '';
+            wheelItems = [];
+            const displayProducts = products.slice(0, 60);
+            const productCount = displayProducts.length;
+            const repetitions = wheelRepetitions;
+            const totalItems = productCount * repetitions;
+            for (let i = 0; i < totalItems; i++) {
+                const productIndex = i % productCount;
+                const product = displayProducts[productIndex];
+                let bgUrl = product.image_url || '';
+                if (bgUrl && !webpOk && /\.webp(\?|$)/i.test(bgUrl)) bgUrl = PLACEHOLDER_IMAGE;
+                const item = document.createElement('div');
+                item.className = 'wheel-item';
+                item.dataset.productId = product.id;
+                item.dataset.productName = product.name;
+                item.dataset.productIndex = productIndex;
+                item.innerHTML = `
+                    <div class="wheel-item-image" style="background-image: url('${bgUrl}')"></div>
+                `;
+                wheelTrack.appendChild(item);
+                wheelItems.push(item);
+            }
+            setTimeout(() => {
+                const computedItem = wheelItems[0];
+                const rect = computedItem.getBoundingClientRect();
+                const wrapper = document.querySelector('.wheel-track-wrapper');
+                const wrapperRect = wrapper.getBoundingClientRect();
+                const marginGap = 20;
+                const itemSpacing = Math.round((rect.width || 140) + marginGap);
+                wheelItemWidth = itemSpacing;
+                centerOffset = (wrapperRect.width / 2) - (rect.width / 2);
+                const middleRepeat = Math.floor(repetitions / 2);
+                const startIndex = productCount * middleRepeat;
+                currentTranslate = startIndex * wheelItemWidth - centerOffset;
+                wheelTrack.style.transition = 'none';
+                wheelTrack.style.transform = `translateX(-${currentTranslate}px)`;
+            }, 50);
+        }
+
+        spinButton.onclick = spinWheel;
+
+        async function spinWheel() {
+            if (isSpinning || !allProducts.length) return;
+            if (currentBalance < 2500) {
+                showToast('Недостаточно средств для вращения рулетки');
+                depositBtn.click();
+                return;
+            }
+            isSpinning = true;
+            spinButton.disabled = true;
+            spinButton.classList.add('spinning');
+            try {
+                const response = await fetch('/spin_wheel', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_id: Telegram.WebApp.initDataUnsafe.user?.id,
+                        amount: 2500
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    if (result.balance_deducted) {
+                        currentBalance -= 2500;
+                        updateBalanceDisplay();
+                    }
+                    performSpinAnimation(result);
+                } else {
+                    showToast(result.message || 'Ошибка вращения');
+                    isSpinning = false;
+                    spinButton.disabled = false;
+                    spinButton.classList.remove('spinning');
+                }
+            } catch (error) {
+                console.error('Spin error:', error);
+                showToast('Ошибка соединения');
+                isSpinning = false;
+                spinButton.disabled = false;
+                spinButton.classList.remove('spinning');
+            }
+        }
+
+        function performSpinAnimation(result) {
+            const displayProducts = allProducts.slice(0, 60);
+            const productCount = displayProducts.length;
+            const prizeIndex = Math.max(0, Math.min(productCount - 1, result.target_index || 0));
+            const repetitions = wheelRepetitions;
+            const middleRepeat = Math.floor(repetitions / 2);
+            const targetGlobalIndex = productCount * middleRepeat + prizeIndex;
+            const targetTranslate = (targetGlobalIndex * wheelItemWidth) - centerOffset;
+            const duration = 1200;
+            wheelItems.forEach(i => i.classList.remove('active'));
+            wheelTrack.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.8, 0.3, 1)`;
+            wheelTrack.style.transform = `translateX(-${targetTranslate}px)`;
+            function onTransitionEnd() {
+                wheelTrack.removeEventListener('transitionend', onTransitionEnd);
+                const baseIndex = productCount * Math.floor(repetitions / 2);
+                const normalizedTranslate = (baseIndex + prizeIndex) * wheelItemWidth - centerOffset;
+                wheelTrack.style.transition = 'none';
+                wheelTrack.style.transform = `translateX(-${normalizedTranslate}px)`;
+                currentTranslate = normalizedTranslate;
+                const winningItem = wheelItems[baseIndex + prizeIndex];
+                if (winningItem) {
+                    winningItem.classList.add('active');
+                } else {
+                    const found = wheelItems.find(item => parseInt(item.dataset.productId) === result.prize.id);
+                    if (found) found.classList.add('active');
+                }
+                finishSpin(result);
+            }
+            wheelTrack.addEventListener('transitionend', onTransitionEnd);
+        }
+
+        function finishSpin(result) {
+            currentWinCode = result.win_code;
+            currentWinProduct = result.prize.name;
+            currentWinPrice = result.prize.price;
+            codeText.textContent = currentWinCode || '';
+            if (result.win_code) {
+                prizeText.textContent = `${result.prize.name} за ${result.prize.price}₽`;
+                codeMessage.style.display = 'block';
+                codeMessage.classList.add('show');
+            } else {
+                const product = allProducts.find(p => p.id == result.prize.id);
+                if (product) {
+                    showOrderForm(product.id, result.prize.name, 'wheel_prize', product.available_sizes || {}, result.prize.price);
+                }
+            }
+            isSpinning = false;
+            spinButton.disabled = false;
+            spinButton.classList.remove('spinning');
+        }
+
+        function showOrderForm(productId, productName, productType, availableSizes = {}, price = 0) {
+            document.getElementById('productId').value = productId;
+            document.getElementById('productName').value = productName;
+            document.getElementById('productType').value = productType;
+            sizeSelect.innerHTML = '<option value="">Выберите размер</option>';
+            let hasSizes = false;
+            for (const [size, quantity] of Object.entries(availableSizes)) {
+                if (quantity > 0) {
+                    const option = document.createElement('option');
+                    option.value = size;
+                    option.textContent = `${size} (${quantity} шт.)`;
+                    sizeSelect.appendChild(option);
+                    hasSizes = true;
+                }
+            }
+            if (!hasSizes) {
+                sizeSelect.disabled = true;
+                sizeSelect.innerHTML = '<option value="">Нет доступных размеров</option>';
+                showToast('Нет доступных размеров. Обратитесь к администратору, приложите ваш выигрышный код');
+                return;
+            } else {
+                sizeSelect.disabled = false;
+            }
+            winCodeField.value = currentWinCode || '';
+            if (productType === 'win_code' || currentWinCode) {
+                paymentMethodSelect.innerHTML = `<option value="win_code" selected>Win-код</option>`;
+                paymentMethodSelect.disabled = true;
+            } else {
+                if (currentBalance >= price && price > 0) {
+                    paymentMethodSelect.innerHTML = `<option value="balance">Баланс (доступно: ${currentBalance} ₽)</option><option value="other">Другой способ</option>`;
+                } else {
+                    paymentMethodSelect.innerHTML = `<option value="balance" disabled>Баланс (недостаточно: ${currentBalance}/${price} ₽)</option><option value="other">Другой способ</option>`;
+                }
+                paymentMethodSelect.disabled = false;
+            }
+            orderModal.classList.add('show');
+            codeMessage.style.display = 'none';
+            orderSuccessMessage.style.display = 'none';
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            data.user_id = Telegram.WebApp.initDataUnsafe.user?.id;
+            data.username = Telegram.WebApp.initDataUnsafe.user?.username;
+            const product = allProducts.find(p => p.id == data.product_id);
+            const productPrice = product ? product.price : 0;
+            try {
+                const isWinCodePayment = data.payment_method === 'win_code' || data.product_type === 'win_code' || currentWinCode;
+                if (isWinCodePayment && currentWinCode) {
+                    const useCodeResponse = await fetch('/use_win_code', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ win_code: currentWinCode })
+                    });
+                    const useCodeResult = await useCodeResponse.json();
+                    if (!useCodeResult.success) {
+                        showToast('Win-код уже использован или недействителен');
+                        return;
+                    }
+                    data.win_code = currentWinCode;
+                    data.payment_method = 'win_code';
+                }
+                const checkResponse = await fetch('/check_size_availability', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ product_id: data.product_id, size: data.size })
+                });
+                const checkResult = await checkResponse.json();
+                if (!checkResult.available) {
+                    showToast('Размер недоступен');
+                    return;
+                }
+                const orderData = {
+                    user_id: data.user_id,
+                    product_id: data.product_id,
+                    product_name: data.product_name,
+                    product_type: data.product_type,
+                    full_name: data.full_name,
+                    email: data.email,
+                    phone: data.phone,
+                    pvz_address: data.pvz_address,
+                    telegram_username: data.telegram_username,
+                    size: data.size,
+                    win_code: data.win_code || currentWinCode,
+                    payment_method: isWinCodePayment ? 'win_code' : data.payment_method
+                };
+                const response = await fetch('/create_order', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(orderData)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    if (orderData.payment_method === 'balance' && !isWinCodePayment) {
+                        currentBalance -= productPrice;
+                        updateBalanceDisplay();
+                    }
+                    orderIdText.textContent = `#${result.order_id}`;
+                    orderModal.classList.remove('show');
+                    orderSuccessMessage.style.display = 'block';
+                    orderSuccessMessage.classList.add('show');
+                    loadProducts();
+                    currentWinCode = null;
+                    currentWinProduct = null;
+                    currentWinPrice = 0;
+                } else {
+                    showToast('' + (result.message || 'Ошибка оформления заказа'));
+                }
+            } catch (error) {
+                console.error('Order error:', error);
+                showToast('Ошибка отправки заказа');
+            }
+        });
+
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                if (allProducts.length > 0 && !isSpinning) {
+                    initWheel(allProducts);
+                }
+            }, 250);
+        });
+
+        function showTermsModal() {
+            const termsModal = document.getElementById('termsModal');
+            termsModal.classList.add('show');
+        }
+
+        function closeTermsModal() {
+            document.getElementById('termsModal').classList.remove('show');
+        }
+
+        function showPolicyModal() {
+            const policyModal = document.getElementById('policyModal');
+            policyModal.classList.add('show');
+        }
+
+        function closePolicyModal() {
+            document.getElementById('policyModal').classList.remove('show');
+        }
+
+        document.addEventListener('click', function(e) {
+            const termsModal = document.getElementById('termsModal');
+            const policyModal = document.getElementById('policyModal');
+            if (termsModal.classList.contains('show') && !e.target.closest('.balance-modal-content') && !e.target.classList.contains('footer-link-btn')) {
+                closeTermsModal();
+            }
+            if (policyModal.classList.contains('show') && !e.target.closest('.balance-modal-content') && !e.target.classList.contains('footer-link-btn')) {
+                closePolicyModal();
+            }
+        });
+
+        checkPaymentBtn.onclick = async function() {
+            const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+            if (!userId) return;
+
+            try {
+                const response = await fetch('/get_pending_payments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const result = await response.json();
+
+                let html = '';
+                if (result.success && result.payments && result.payments.length > 0) {
+                    result.payments.forEach(p => {
+                        const date = new Date(p.created_at).toLocaleString('ru-RU');
+                        html += `
+                            <div style="padding:12px;border-bottom:1px solid var(--border);">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                    <span>${p.invoice_id}</span>
+                                    <span style="font-weight:700;">${p.amount} ₽</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;">
+                                    <span style="font-size:12px;">${date}</span>
+                                    <button class="btn-primary" onclick="manualConfirmInvoice('${p.invoice_id}')" style="padding:6px 12px;">Подтвердить</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = '<p style="text-align:center;padding:20px;">Нет ожидающих платежей</p>';
+                }
+
+                document.getElementById('pendingPaymentsList').innerHTML = html;
+                document.getElementById('checkPaymentModal').classList.add('show');
+
+            } catch (error) {
+                showToast('Ошибка загрузки');
+            }
+        };
+
+        manualCheckBtn.onclick = async function() {
+            const invoice = manualInvoiceInput.value.trim();
+            if (!invoice) {
+                showToast('Введите номер чека');
+                return;
+            }
+            await manualConfirmInvoice(invoice);
+        };
+
+        closeCheckPaymentModalBtn.onclick = function() {
+            checkPaymentModal.classList.remove('show');
+        };
+
+        function renderPendingPayments(payments) {
+            if (!payments || payments.length === 0) {
+                pendingPaymentsList.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:10px;">Нет ожидающих платежей</p>';
+                return;
+            }
+            let html = '';
+            payments.forEach(p => {
+                const date = new Date(p.created_at).toLocaleString('ru-RU');
+                html += `
+                    <div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                        <div style="flex:1;margin-right:12px;">
+                            <div style="font-weight:600;">${p.invoice_id}</div>
+                            <div style="font-size:13px;color:var(--text-secondary);">${p.email} • ${date}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700;color:var(--accent);margin-bottom:6px;">${p.amount} ₽</div>
+                            <button class="btn-primary" data-invoice="${p.invoice_id}" style="padding:8px 10px;font-size:13px;">Проверить</button>
+                        </div>
+                    </div>
+                `;
+            });
+            pendingPaymentsList.innerHTML = html;
+            pendingPaymentsList.querySelectorAll('button[data-invoice]').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const invoice = this.dataset.invoice;
+                    await manualConfirmInvoice(invoice);
+                });
+            });
+        }
+
+        manualCheckBtn.onclick = async function() {
+            const invoice = manualInvoiceInput.value.trim();
+            if (!invoice) {
+                showToast('Введите номер чека');
+                return;
+            }
+            await manualConfirmInvoice(invoice);
+        };
+
+        const processingInvoices = new Set();
+
+        async function manualConfirmInvoice(invoice) {
+            if (processingInvoices.has(invoice)) {
+                showToast('Проверка уже выполняется...');
+                return false;
+            }
+
+            const buttons = document.querySelectorAll('button[onclick*="manualConfirmInvoice"], button[data-invoice]');
+            buttons.forEach(btn => btn.disabled = true);
+
+            processingInvoices.add(invoice);
+
+            showToast('Проверка платежа...');
+
+            try {
+                const response = await fetch('/manual_confirm_payment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ invoice_id: invoice })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    if (!result.already_completed) {
+                        currentBalance += result.amount;
+                        updateBalanceDisplay();
+                    }
+                    showToast(`${result.message || 'Платеж подтвержден'}`);
+
+                    const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+                    const resp = await fetch('/get_pending_payments', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ user_id: userId })
+                    });
+                    const data = await resp.json();
+
+                    renderPendingPayments(data.success && data.payments ? data.payments : []);
+
+                    return true;
+                } else {
+                    showToast('' + (result.message || 'Платеж не найден'));
+                    return false;
+                }
+            } catch (err) {
+                console.error('Confirm error:', err);
+                showToast('Ошибка при проверке');
+                return false;
+            } finally {
+                processingInvoices.delete(invoice);
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
+
+
+        async function checkRecentPayments() {
+            const userId = Telegram.WebApp.initDataUnsafe.user?.id;
+            if (!userId) return;
+
+            try {
+                const response = await fetch('/get_pending_payments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const result = await response.json();
+
+                if (result.success && result.payments) {
+                    for (const payment of result.payments) {
+                        const createdTime = new Date(payment.created_at).getTime();
+                        const now = new Date().getTime();
+                        const minutesDiff = (now - createdTime) / 1000 / 60;
+
+                        if (minutesDiff > 5) {
+                            await manualConfirmInvoice(payment.invoice_id);
+                        }
+                    }
+                }
+            } catch (error) {}
+        }
+
+
+    window.manualConfirmInvoice = manualConfirmInvoice;
+
+
+    </script>
+</body>
+</html>
